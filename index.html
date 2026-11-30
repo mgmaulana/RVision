@@ -911,7 +911,7 @@
                             </label>
                             <label class="inline-flex items-center gap-2 text-[11px] text-gray-300">
                                 <input id="new-product-unavailable" type="checkbox" class="rounded border-gray-600 bg-gray-900 text-red-600 focus:ring-red-500">
-                                Produk belum tersedia
+                                Semua paket belum tersedia
                             </label>
                             <div id="new-product-private-fields" class="hidden space-y-1.5">
                                 <span class="text-[10px] font-semibold text-blue-400">Harga Private</span>
@@ -3304,7 +3304,10 @@
                     const logoSource = p.logoUrl || productLogos[p.id] || '';
                     const safeLogoSource = escapeHtml(logoSource);
                     const iconFamily = safeIcon.includes('spotify') || safeIcon.includes('youtube') ? 'fa-brands' : 'fa-solid';
-                    const isAvailable = p.available !== false;
+                    const isAvailable = isProductDurationAvailable(p, 'sharing', curDur);
+                    const isAvailable7d = isProductDurationAvailable(p, 'sharing', '7d');
+                    const isAvailable1m = isProductDurationAvailable(p, 'sharing', '1m');
+                    const isAvailable3m = isProductDurationAvailable(p, 'sharing', '3m');
 
                     return `
                     <div class="glass-card p-4 rounded-2xl flex flex-col justify-between space-y-3 relative overflow-hidden group">
@@ -3326,9 +3329,9 @@
 
                         <!-- Duration Selector Tabs on Card -->
                         <div class="grid grid-cols-3 gap-1 bg-gray-950 p-1 rounded-lg border border-gray-800/80">
-                            <button onclick="changeCardDuration('${p.id}', '7d')" class="py-1 text-[10px] font-bold rounded ${curDur === '7d' ? 'bg-red-600 text-white' : 'text-gray-400 hover:text-white'}">7 Hari</button>
-                            <button onclick="changeCardDuration('${p.id}', '1m')" class="py-1 text-[10px] font-bold rounded ${curDur === '1m' ? 'bg-red-600 text-white' : 'text-gray-400 hover:text-white'}">1 Bln</button>
-                            <button onclick="changeCardDuration('${p.id}', '3m')" class="py-1 text-[10px] font-bold rounded ${curDur === '3m' ? 'bg-red-600 text-white' : 'text-gray-400 hover:text-white'}">3 Bln</button>
+                            <button onclick="changeCardDuration('${p.id}', '7d')" ${isAvailable7d ? '' : 'disabled'} class="py-1 text-[10px] font-bold rounded ${curDur === '7d' ? 'bg-red-600 text-white' : isAvailable7d ? 'text-gray-400 hover:text-white' : 'text-gray-700 line-through cursor-not-allowed'}">7 Hari</button>
+                            <button onclick="changeCardDuration('${p.id}', '1m')" ${isAvailable1m ? '' : 'disabled'} class="py-1 text-[10px] font-bold rounded ${curDur === '1m' ? 'bg-red-600 text-white' : isAvailable1m ? 'text-gray-400 hover:text-white' : 'text-gray-700 line-through cursor-not-allowed'}">1 Bln</button>
+                            <button onclick="changeCardDuration('${p.id}', '3m')" ${isAvailable3m ? '' : 'disabled'} class="py-1 text-[10px] font-bold rounded ${curDur === '3m' ? 'bg-red-600 text-white' : isAvailable3m ? 'text-gray-400 hover:text-white' : 'text-gray-700 line-through cursor-not-allowed'}">3 Bln</button>
                         </div>
 
                         <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800/80 text-center space-y-0.5">
@@ -3359,6 +3362,15 @@
             function changeCardDuration(productId, dur) {
                 cardSelectedDuration[productId] = dur;
                 filterCategory(activeCategory);
+            }
+
+            function isProductDurationAvailable(product, accountType, durationKey) {
+                if (!product) return false;
+                const availability = accountType === 'private'
+                    ? product.privateAvailability
+                    : product.sharingAvailability;
+                if (!availability && product.available === false) return false;
+                return !availability || availability[durationKey] !== false;
             }
 
             // Order Modal Controls
@@ -3429,7 +3441,21 @@
                     accountTypeOptions.className = `grid ${privateAvailable ? 'grid-cols-2' : 'grid-cols-1'} gap-2`;
                 }
 
+                updateDurationAvailability();
                 calculateTotal();
+            }
+
+            function updateDurationAvailability() {
+                const durationSelectEl = document.getElementById('select-duration');
+                if (!durationSelectEl || !selectedProduct) return;
+                const availabilityType = selectedAccountType;
+                Array.from(durationSelectEl.options).forEach(option => {
+                    option.disabled = !isProductDurationAvailable(selectedProduct, availabilityType, option.value);
+                });
+                if (durationSelectEl.selectedOptions[0] && durationSelectEl.selectedOptions[0].disabled) {
+                    const firstAvailable = Array.from(durationSelectEl.options).find(option => !option.disabled);
+                    if (firstAvailable) durationSelectEl.value = firstAvailable.value;
+                }
             }
 
             function calculateTotal() {
@@ -3444,6 +3470,10 @@
 
                 const durKey = durationSelectEl.value || '1m';
                 const usePrivatePrice = selectedAccountType === 'private' && supportsPrivateAccount(selectedProduct);
+                if (!isProductDurationAvailable(selectedProduct, selectedAccountType, durKey)) {
+                    totalPriceEl.innerText = 'Belum tersedia';
+                    return;
+                }
                 const prices = usePrivatePrice ? selectedProduct.privatePrices : selectedProduct.sharingPrices;
                 const amount = prices && typeof prices[durKey] === 'number' ? prices[durKey] : 0;
                 totalPriceEl.innerText = `Rp ${amount.toLocaleString('id-ID')}`;
@@ -3819,6 +3849,14 @@
                 if (errEl) errEl.classList.add('hidden');
 
                 const durKey = document.getElementById('select-duration').value;
+                if (!isProductDurationAvailable(selectedProduct, selectedAccountType, durKey)) {
+                    const errEl = document.getElementById('order-error-msg');
+                    if (errEl) {
+                        errEl.textContent = 'Paket durasi ini sedang belum tersedia.';
+                        errEl.classList.remove('hidden');
+                    }
+                    return;
+                }
                 const durText = durKey === '7d' ? '7 Hari' : (durKey === '3m' ? '3 Bulan' : '1 Bulan');
                 const prices = selectedAccountType === 'sharing' ? selectedProduct.sharingPrices : selectedProduct.privatePrices;
                 const total = (prices && prices[durKey] ? prices[durKey] : 0).toLocaleString('id-ID');
@@ -3962,9 +4000,12 @@
                     const p7d = document.getElementById(`adm-${p.id}-p-7d`);
                     const p1m = document.getElementById(`adm-${p.id}-p-1m`);
                     const p3m = document.getElementById(`adm-${p.id}-p-3m`);
-                    const availabilityInput = document.getElementById(`adm-${p.id}-available`);
-
-                    p.available = !availabilityInput || availabilityInput.checked;
+                    const readAvailability = prefix => ({
+                        '7d': document.getElementById(`adm-${p.id}-${prefix}-7d-available`)?.checked !== false,
+                        '1m': document.getElementById(`adm-${p.id}-${prefix}-1m-available`)?.checked !== false,
+                        '3m': document.getElementById(`adm-${p.id}-${prefix}-3m-available`)?.checked !== false
+                    });
+                    p.sharingAvailability = readAvailability('s');
                     if (s7d && s1m && s3m) {
                         p.sharingPrices = {
                             '7d': parseInt(s7d.value, 10) || 0,
@@ -3973,6 +4014,7 @@
                         };
                     }
                     if (p7d && p1m && p3m) {
+                        p.privateAvailability = readAvailability('p');
                         p.privatePrices = {
                             '7d': parseInt(p7d.value, 10) || 0,
                             '1m': parseInt(p1m.value, 10) || 0,
@@ -4298,25 +4340,23 @@
                                         ${p.isCustom ? `<button id="adm-delete-${p.id}" type="button" onclick="deleteAdminProduct('${p.id}')" class="inline-flex items-center gap-1 rounded-md border border-red-500/30 px-2 py-1 text-[10px] font-semibold text-red-300 hover:bg-red-500/15" aria-label="Hapus produk ${escapeHtml(p.name)}"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
                                     </span>
                                 </div>
-                                <label class="inline-flex items-center gap-2 text-[11px] ${p.available === false ? 'text-amber-300' : 'text-gray-300'}">
-                                    <input id="adm-${p.id}-available" type="checkbox" ${p.available !== false ? 'checked' : ''} class="rounded border-gray-600 bg-gray-900 text-red-600 focus:ring-red-500">
-                                    Produk tersedia untuk dipesan
-                                </label>
-
                                 <div class="space-y-1.5">
                                     <span class="text-[11px] font-semibold text-red-400 block">Harga Sharing:</span>
                                     <div class="grid grid-cols-3 gap-2">
                                         <div>
                                             <label class="text-[10px] text-gray-400 block mb-1">7 Hari</label>
                                             <input id="adm-${p.id}-s-7d" type="number" value="${s['7d'] || 0}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-red-500">
+                                            <label class="mt-1 flex items-center gap-1 text-[9px] text-gray-400"><input id="adm-${p.id}-s-7d-available" type="checkbox" ${p.sharingAvailability?.['7d'] !== false ? 'checked' : ''}> Tersedia</label>
                                         </div>
                                         <div>
                                             <label class="text-[10px] text-gray-400 block mb-1">1 Bulan</label>
                                             <input id="adm-${p.id}-s-1m" type="number" value="${s['1m'] || 0}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-red-500">
+                                            <label class="mt-1 flex items-center gap-1 text-[9px] text-gray-400"><input id="adm-${p.id}-s-1m-available" type="checkbox" ${p.sharingAvailability?.['1m'] !== false ? 'checked' : ''}> Tersedia</label>
                                         </div>
                                         <div>
                                             <label class="text-[10px] text-gray-400 block mb-1">3 Bulan</label>
                                             <input id="adm-${p.id}-s-3m" type="number" value="${s['3m'] || 0}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-red-500">
+                                            <label class="mt-1 flex items-center gap-1 text-[9px] text-gray-400"><input id="adm-${p.id}-s-3m-available" type="checkbox" ${p.sharingAvailability?.['3m'] !== false ? 'checked' : ''}> Tersedia</label>
                                         </div>
                                     </div>
                                 </div>
@@ -4328,14 +4368,17 @@
                                         <div>
                                             <label class="text-[10px] text-gray-400 block mb-1">7 Hari</label>
                                             <input id="adm-${p.id}-p-7d" type="number" value="${pr['7d'] || 0}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-red-500">
+                                            <label class="mt-1 flex items-center gap-1 text-[9px] text-gray-400"><input id="adm-${p.id}-p-7d-available" type="checkbox" ${p.privateAvailability?.['7d'] !== false ? 'checked' : ''}> Tersedia</label>
                                         </div>
                                         <div>
                                             <label class="text-[10px] text-gray-400 block mb-1">1 Bulan</label>
                                             <input id="adm-${p.id}-p-1m" type="number" value="${pr['1m'] || 0}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-red-500">
+                                            <label class="mt-1 flex items-center gap-1 text-[9px] text-gray-400"><input id="adm-${p.id}-p-1m-available" type="checkbox" ${p.privateAvailability?.['1m'] !== false ? 'checked' : ''}> Tersedia</label>
                                         </div>
                                         <div>
                                             <label class="text-[10px] text-gray-400 block mb-1">3 Bulan</label>
                                             <input id="adm-${p.id}-p-3m" type="number" value="${pr['3m'] || 0}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-red-500">
+                                            <label class="mt-1 flex items-center gap-1 text-[9px] text-gray-400"><input id="adm-${p.id}-p-3m-available" type="checkbox" ${p.privateAvailability?.['3m'] !== false ? 'checked' : ''}> Tersedia</label>
                                         </div>
                                     </div>
                                 </div>
