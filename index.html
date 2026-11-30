@@ -244,7 +244,6 @@
                         <div class="h-12 w-12 sm:h-14 sm:w-14 shrink-0 bg-black/60 rounded-xl p-1 border border-red-600/30 shadow-lg shadow-red-600/20 flex items-center justify-center group-hover:border-red-500/60 transition-all">
                             <img data-embedded-image="brandR" alt="" onerror="showBrandFallback(this)" class="w-full h-full object-contain drop-shadow-[0_2px_8px_rgba(229,9,20,0.6)]">
                         </div>
-
                         <div class="flex flex-col">
                             <img data-embedded-image="wordmark" alt="" onerror="showBrandFallback(this)" class="vision-wordmark-image self-start h-7 sm:h-8 w-auto object-contain">
                             <span class="text-[9px] text-gray-400 font-bold tracking-[0.22em] uppercase mt-1">Streaming &amp; Music</span>
@@ -704,11 +703,11 @@
                 <div id="admin-content-view" class="hidden space-y-5">
                     <!-- Category Selector Bubbles for Admin Controls -->
                     <div class="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-gray-950/80 border border-gray-800/90">
-                        <button type="button" id="admin-bubble-price" onclick="switchAdminSection('price')" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800">
+                        <button type="button" id="admin-bubble-price" onclick="switchAdminSection('price')" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-red-600 text-white shadow-md shadow-red-600/25">
                             <i class="fa-solid fa-tags text-xs"></i>
                             <span>Pengaturan Harga Produk</span>
                         </button>
-                        <button type="button" id="admin-bubble-wa" onclick="switchAdminSection('wa')" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-emerald-600 text-white shadow-md shadow-emerald-600/25">
+                        <button type="button" id="admin-bubble-wa" onclick="switchAdminSection('wa')" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800">
                             <i class="fa-brands fa-whatsapp text-sm"></i>
                             <span>WhatsApp &amp; Media Sosial</span>
                         </button>
@@ -732,7 +731,7 @@
                     </div>
 
                     <!-- Bubble 1: WhatsApp Number Setting -->
-                    <div id="admin-section-wa" class="rounded-2xl bg-gray-900/75 border border-emerald-500/25 p-4 sm:p-5 space-y-4 shadow-lg">
+                    <div id="admin-section-wa" class="hidden rounded-2xl bg-gray-900/75 border border-emerald-500/25 p-4 sm:p-5 space-y-4 shadow-lg">
                         <div class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <label class="text-xs font-bold text-white flex items-center gap-2">
@@ -909,6 +908,10 @@
                             <label class="inline-flex items-center gap-2 text-[11px] text-gray-300">
                                 <input id="new-product-has-private" type="checkbox" class="rounded border-gray-600 bg-gray-900 text-red-600 focus:ring-red-500" onchange="toggleNewProductPrivateFields()">
                                 Produk ini menyediakan akun Private
+                            </label>
+                            <label class="inline-flex items-center gap-2 text-[11px] text-gray-300">
+                                <input id="new-product-unavailable" type="checkbox" class="rounded border-gray-600 bg-gray-900 text-red-600 focus:ring-red-500">
+                                Produk belum tersedia
                             </label>
                             <div id="new-product-private-fields" class="hidden space-y-1.5">
                                 <span class="text-[10px] font-semibold text-blue-400">Harga Private</span>
@@ -3301,6 +3304,7 @@
                     const logoSource = p.logoUrl || productLogos[p.id] || '';
                     const safeLogoSource = escapeHtml(logoSource);
                     const iconFamily = safeIcon.includes('spotify') || safeIcon.includes('youtube') ? 'fa-brands' : 'fa-solid';
+                    const isAvailable = p.available !== false;
 
                     return `
                     <div class="glass-card p-4 rounded-2xl flex flex-col justify-between space-y-3 relative overflow-hidden group">
@@ -3334,9 +3338,9 @@
                             </div>
                         </div>
 
-                        <button onclick="openOrderModal('${p.id}', '${curDur}')" class="w-full py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-1.5">
+                        <button onclick="${isAvailable ? `openOrderModal('${p.id}', '${curDur}')` : ''}" ${isAvailable ? '' : 'disabled'} class="w-full py-2 rounded-xl ${isAvailable ? 'bg-red-600 hover:bg-red-500 shadow-md shadow-red-600/20' : 'bg-gray-700 text-gray-400 cursor-not-allowed'} text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-cart-shopping text-xs"></i>
-                            <span>Beli Sekarang</span>
+                            <span>${isAvailable ? 'Beli Sekarang' : 'Belum Tersedia'}</span>
                         </button>
                     </div>
                 `}).join('');
@@ -3902,7 +3906,7 @@
                     if (contentViewEl) contentViewEl.classList.remove('hidden');
                     if (waInputEl) waInputEl.value = adminWaNumber;
                     if (waInput2El) waInput2El.value = adminWaNumber2;
-                    switchAdminSection('wa');
+                    switchAdminSection('price');
                     renderAdminProductEditors();
                     await loadCloudflareAdminData();
                 } catch (error) {
@@ -3958,7 +3962,9 @@
                     const p7d = document.getElementById(`adm-${p.id}-p-7d`);
                     const p1m = document.getElementById(`adm-${p.id}-p-1m`);
                     const p3m = document.getElementById(`adm-${p.id}-p-3m`);
+                    const availabilityInput = document.getElementById(`adm-${p.id}-available`);
 
+                    p.available = !availabilityInput || availabilityInput.checked;
                     if (s7d && s1m && s3m) {
                         p.sharingPrices = {
                             '7d': parseInt(s7d.value, 10) || 0,
@@ -4075,6 +4081,7 @@
                 const logoInput = form.elements.namedItem('logo');
                 const logoFile = logoInput && logoInput.files ? logoInput.files[0] : null;
                 const hasPrivate = document.getElementById('new-product-has-private').checked;
+                const available = !document.getElementById('new-product-unavailable').checked;
                 if (!isCloudflareConfigured() || !cloudflareAdminToken) {
                     setNewProductStatus('Masuk ke panel admin sebelum menambahkan produk.', true);
                     return false;
@@ -4116,6 +4123,7 @@
                             icon: { video: 'fa-film', music: 'fa-music', ai: 'fa-robot' }[category],
                             logoUrl,
                             hasPrivate,
+                            available,
                             sharingPrices,
                             privatePrices
                         }
@@ -4290,6 +4298,10 @@
                                         ${p.isCustom ? `<button id="adm-delete-${p.id}" type="button" onclick="deleteAdminProduct('${p.id}')" class="inline-flex items-center gap-1 rounded-md border border-red-500/30 px-2 py-1 text-[10px] font-semibold text-red-300 hover:bg-red-500/15" aria-label="Hapus produk ${escapeHtml(p.name)}"><i class="fa-solid fa-trash"></i> Hapus</button>` : ''}
                                     </span>
                                 </div>
+                                <label class="inline-flex items-center gap-2 text-[11px] ${p.available === false ? 'text-amber-300' : 'text-gray-300'}">
+                                    <input id="adm-${p.id}-available" type="checkbox" ${p.available !== false ? 'checked' : ''} class="rounded border-gray-600 bg-gray-900 text-red-600 focus:ring-red-500">
+                                    Produk tersedia untuk dipesan
+                                </label>
 
                                 <div class="space-y-1.5">
                                     <span class="text-[11px] font-semibold text-red-400 block">Harga Sharing:</span>
