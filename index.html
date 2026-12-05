@@ -703,17 +703,21 @@
                 <div id="admin-content-view" class="hidden space-y-5">
                     <!-- Category Selector Bubbles for Admin Controls -->
                     <div class="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-gray-950/80 border border-gray-800/90">
-                        <button type="button" id="admin-bubble-price" onclick="switchAdminSection('price')" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-red-600 text-white shadow-md shadow-red-600/25">
+                        <button type="button" id="admin-bubble-price" onclick="switchAdminSection('price')" class="flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-red-600 text-white shadow-md shadow-red-600/25">
                             <i class="fa-solid fa-tags text-xs"></i>
                             <span>Pengaturan Harga Produk</span>
                         </button>
-                        <button type="button" id="admin-bubble-wa" onclick="switchAdminSection('wa')" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800">
+                        <button type="button" id="admin-bubble-wa" onclick="switchAdminSection('wa')" class="flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800">
                             <i class="fa-brands fa-whatsapp text-sm"></i>
                             <span>WhatsApp &amp; Media Sosial</span>
                         </button>
-                        <button type="button" id="admin-bubble-sales" onclick="switchAdminSection('sales')" class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800">
+                        <button type="button" id="admin-bubble-sales" onclick="switchAdminSection('sales')" class="flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800">
                             <i class="fa-solid fa-receipt text-sm"></i>
                             <span>Data Penjualan</span>
+                        </button>
+                        <button type="button" id="admin-bubble-accounts" onclick="switchAdminSection('accounts')" class="flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800">
+                            <i class="fa-solid fa-envelope text-sm"></i>
+                            <span>Akun Email</span>
                         </button>
                     </div>
 
@@ -1051,10 +1055,54 @@
                         </div>
                     </div>
 
+                    <div id="admin-section-accounts" class="hidden rounded-2xl bg-gray-900/75 border border-violet-500/25 p-4 sm:p-5 space-y-4 shadow-lg">
+                        <div>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-envelope text-violet-400"></i> Penyimpanan Akun Email
+                            </h4>
+                            <p class="mt-1 text-[10px] text-gray-400">Email dan password dienkripsi di Worker sebelum disimpan ke D1 dan tidak disimpan di browser. Gunakan hanya untuk akun yang Anda berhak kelola.</p>
+                        </div>
+                        <form id="account-credential-form" onsubmit="return addAccountCredential(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label for="account-label" class="mb-1 block text-[11px] font-semibold text-gray-300">Nama / Layanan (opsional)</label>
+                                <input id="account-label" name="label" type="text" maxlength="80" placeholder="Contoh: Netflix Utama" class="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-white focus:border-violet-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="account-email" class="mb-1 block text-[11px] font-semibold text-gray-300">Alamat Email</label>
+                                <input id="account-email" name="email" type="email" required maxlength="254" autocomplete="off" placeholder="nama@email.com" class="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-white focus:border-violet-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="account-password" class="mb-1 block text-[11px] font-semibold text-gray-300">Password</label>
+                                <input id="account-password" name="password" type="password" required maxlength="256" autocomplete="new-password" placeholder="Password akun" class="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-white focus:border-violet-500 focus:outline-none">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-violet-500">
+                                    <i class="fa-solid fa-plus"></i> Simpan Akun
+                                </button>
+                            </div>
+                            <p id="account-credentials-status" role="status" aria-live="polite" class="hidden text-[11px] sm:col-span-2 lg:col-span-4"></p>
+                        </form>
+                        <div class="overflow-x-auto rounded-xl border border-gray-800">
+                            <table class="min-w-[620px] w-full text-left text-[11px]">
+                                <thead class="bg-gray-950 text-gray-300">
+                                    <tr>
+                                        <th class="px-3 py-2.5">Nama / Layanan</th>
+                                        <th class="px-3 py-2.5">Alamat Email</th>
+                                        <th class="px-3 py-2.5">Password</th>
+                                        <th class="px-3 py-2.5">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="account-credential-list" class="divide-y divide-gray-800 bg-gray-900/70 text-gray-200">
+                                    <tr><td colspan="4" class="px-3 py-5 text-center text-gray-500">Belum ada akun tersimpan.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                     <!-- Footer Action Buttons -->
                     <div class="pt-3 border-t border-gray-800 flex justify-between items-center">
                         <span id="save-status-msg" class="text-xs text-emerald-400 font-bold opacity-0 transition-opacity">Tersimpan!</span>
-                        <span class="text-[11px] text-gray-400">Pilih menu <strong>WhatsApp &amp; Media Sosial</strong>, <strong>Pengaturan Harga Produk</strong>, atau <strong>Data Penjualan</strong>.</span>
+                        <span class="text-[11px] text-gray-400">Pilih menu <strong>WhatsApp &amp; Media Sosial</strong>, <strong>Pengaturan Harga Produk</strong>, <strong>Data Penjualan</strong>, atau <strong>Akun Email</strong>.</span>
                     </div>
                 </div>
 
@@ -2357,6 +2405,7 @@
             let cardSelectedDuration = {}; // tracks selected duration per product card
             let salesRecords = [];
             const SALES_RECORDS_STORAGE_KEY = 'r_vision_sales_records';
+            let accountCredentials = [];
             let socialLinks = { instagram: '', tiktok: '', youtube: '' };
             let socialLinksEnabled = { instagram: true, tiktok: true, youtube: true };
             const SOCIAL_LINKS_STORAGE_KEY = 'r_vision_social_links';
@@ -2562,6 +2611,10 @@
                     }
                     renderSalesRecords();
                 }
+                if (includePrivateData && Array.isArray(data.accounts)) {
+                    accountCredentials = data.accounts;
+                    renderAccountCredentials();
+                }
             }
 
             async function refreshCloudflarePublicData() {
@@ -2597,6 +2650,8 @@
                     saveSocial: '/api/admin/social',
                     addSale: '/api/admin/sales/add',
                     deleteSale: '/api/admin/sales/delete',
+                    addAccount: '/api/admin/accounts/add',
+                    deleteAccount: '/api/admin/accounts/delete',
                     addTestimonial: '/api/admin/testimonials/add',
                     deleteTestimonial: '/api/admin/testimonials/delete'
                 };
@@ -2647,6 +2702,10 @@
             function disconnectCloudflare() {
                 cloudflareAdminToken = '';
                 clearSavedCloudflareToken();
+                accountCredentials = [];
+                renderAccountCredentials();
+                const accountForm = document.getElementById('account-credential-form');
+                if (accountForm) accountForm.reset();
                 const pinViewEl = document.getElementById('admin-pin-view');
                 const contentViewEl = document.getElementById('admin-content-view');
                 if (pinViewEl) pinViewEl.classList.remove('hidden');
@@ -3487,30 +3546,38 @@
             }
 
             function switchAdminSection(section) {
-                const targetSection = ['price', 'sales'].includes(section) ? section : 'wa';
+                const targetSection = ['price', 'sales', 'accounts'].includes(section) ? section : 'wa';
                 const waBubble = document.getElementById('admin-bubble-wa');
                 const priceBubble = document.getElementById('admin-bubble-price');
                 const salesBubble = document.getElementById('admin-bubble-sales');
+                const accountsBubble = document.getElementById('admin-bubble-accounts');
                 const waSection = document.getElementById('admin-section-wa');
                 const priceSection = document.getElementById('admin-section-price');
                 const salesSection = document.getElementById('admin-section-sales');
+                const accountsSection = document.getElementById('admin-section-accounts');
 
                 if (waBubble) {
                     waBubble.className = targetSection === 'wa'
-                        ? 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-                        : 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800';
+                        ? 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
+                        : 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800';
                 }
 
                 if (priceBubble) {
                     priceBubble.className = targetSection === 'price'
-                        ? 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-red-600 text-white shadow-md shadow-red-600/25'
-                        : 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800';
+                        ? 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-red-600 text-white shadow-md shadow-red-600/25'
+                        : 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800';
                 }
 
                 if (salesBubble) {
                     salesBubble.className = targetSection === 'sales'
-                        ? 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-sky-600 text-white shadow-md shadow-sky-600/25'
-                        : 'flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800';
+                        ? 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-sky-600 text-white shadow-md shadow-sky-600/25'
+                        : 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800';
+                }
+
+                if (accountsBubble) {
+                    accountsBubble.className = targetSection === 'accounts'
+                        ? 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-violet-600 text-white shadow-md shadow-violet-600/25'
+                        : 'flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-gray-900 text-gray-400 hover:text-white hover:bg-gray-800 border border-gray-800';
                 }
 
                 if (waSection) {
@@ -3522,8 +3589,119 @@
                 if (salesSection) {
                     salesSection.classList.toggle('hidden', targetSection !== 'sales');
                 }
+                if (accountsSection) {
+                    accountsSection.classList.toggle('hidden', targetSection !== 'accounts');
+                }
                 if (targetSection === 'sales') {
                     updateSalePriceFromSettings();
+                }
+            }
+
+            function setAccountCredentialsStatus(message, isError) {
+                const status = document.getElementById('account-credentials-status');
+                if (!status) return;
+                status.textContent = message;
+                status.className = `text-[11px] sm:col-span-2 lg:col-span-4 ${isError ? 'text-red-400' : 'text-emerald-300'}`;
+            }
+
+            function renderAccountCredentials() {
+                const list = document.getElementById('account-credential-list');
+                if (!list) return;
+                list.replaceChildren();
+                if (!accountCredentials.length) {
+                    const row = document.createElement('tr');
+                    const cell = document.createElement('td');
+                    cell.colSpan = 4;
+                    cell.className = 'px-3 py-5 text-center text-gray-500';
+                    cell.textContent = 'Belum ada akun tersimpan.';
+                    row.appendChild(cell);
+                    list.appendChild(row);
+                    return;
+                }
+
+                accountCredentials.forEach(account => {
+                    const row = document.createElement('tr');
+                    [account.label || 'Akun Email', account.email].forEach(value => {
+                        const cell = document.createElement('td');
+                        cell.className = 'px-3 py-2.5 whitespace-nowrap';
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    const passwordCell = document.createElement('td');
+                    passwordCell.className = 'px-3 py-2.5 whitespace-nowrap';
+                    const passwordInput = document.createElement('input');
+                    passwordInput.type = 'password';
+                    passwordInput.value = account.password;
+                    passwordInput.readOnly = true;
+                    passwordInput.autocomplete = 'off';
+                    passwordInput.className = 'w-32 rounded-md border border-gray-700 bg-gray-950 px-2 py-1 text-xs text-gray-200';
+                    passwordInput.setAttribute('aria-label', `Password ${account.label || account.email}`);
+                    const toggleButton = document.createElement('button');
+                    toggleButton.type = 'button';
+                    toggleButton.className = 'ml-2 text-violet-300 hover:text-violet-200';
+                    toggleButton.textContent = 'Tampilkan';
+                    toggleButton.addEventListener('click', () => {
+                        const showPassword = passwordInput.type === 'password';
+                        passwordInput.type = showPassword ? 'text' : 'password';
+                        toggleButton.textContent = showPassword ? 'Sembunyikan' : 'Tampilkan';
+                    });
+                    passwordCell.append(passwordInput, toggleButton);
+                    row.appendChild(passwordCell);
+
+                    const actionCell = document.createElement('td');
+                    actionCell.className = 'px-3 py-2.5 whitespace-nowrap';
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'button';
+                    deleteButton.className = 'rounded-lg border border-red-500/30 px-2.5 py-1 text-[10px] font-bold text-red-300 transition-colors hover:bg-red-500/10';
+                    deleteButton.textContent = 'Hapus';
+                    deleteButton.setAttribute('aria-label', `Hapus akun ${account.email}`);
+                    deleteButton.addEventListener('click', () => deleteAccountCredential(account.id));
+                    actionCell.appendChild(deleteButton);
+                    row.appendChild(actionCell);
+                    list.appendChild(row);
+                });
+            }
+
+            async function addAccountCredential(event) {
+                event.preventDefault();
+                const form = document.getElementById('account-credential-form');
+                if (!form || !form.reportValidity()) return false;
+                if (!isCloudflareConfigured() || !cloudflareAdminToken) {
+                    setAccountCredentialsStatus('Masuk ke panel admin sebelum menyimpan akun.', true);
+                    return false;
+                }
+
+                const account = {
+                    label: document.getElementById('account-label').value.trim(),
+                    email: document.getElementById('account-email').value.trim(),
+                    password: document.getElementById('account-password').value
+                };
+                try {
+                    accountCredentials = await postCloudflareAction('addAccount', { account });
+                    form.reset();
+                    renderAccountCredentials();
+                    setAccountCredentialsStatus('Akun berhasil dienkripsi dan disimpan ke Cloudflare D1.', false);
+                } catch (error) {
+                    console.error('Akun email gagal disimpan ke Cloudflare D1.', error);
+                    setAccountCredentialsStatus(`Akun gagal disimpan: ${error.message}`, true);
+                }
+                return false;
+            }
+
+            async function deleteAccountCredential(id) {
+                if (!window.confirm('Hapus akun email ini? Tindakan ini tidak dapat dibatalkan.')) return;
+                if (!isCloudflareConfigured() || !cloudflareAdminToken) {
+                    setAccountCredentialsStatus('Masuk ke panel admin sebelum menghapus akun.', true);
+                    return;
+                }
+                try {
+                    accountCredentials = await postCloudflareAction('deleteAccount', { id });
+                    renderAccountCredentials();
+                    setAccountCredentialsStatus('Akun berhasil dihapus dari Cloudflare D1.', false);
+                } catch (error) {
+                    console.error('Akun email gagal dihapus dari Cloudflare D1.', error);
+                    setAccountCredentialsStatus(`Akun gagal dihapus: ${error.message}`, true);
                 }
             }
 
